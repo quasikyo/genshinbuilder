@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { computed, ref, reactive } from 'vue';
 import { NSpace, NButton, NCard, NForm, NFormItem } from 'naive-ui';
 
 import { Character, CharacterCopy } from '../../types';
+import { validateCharacterCopy } from '../../validation';
 
 import { store } from '../../store';
 import { characterManager } from '../../store/managers';
@@ -27,6 +28,7 @@ const copyDefaults: CharacterCopy = {
 	copy_of: undefined,
 };
 const copyInputs = reactive<CharacterCopy>({ ...copyDefaults });
+const characterValidation = computed(() => validateCharacterCopy(copyInputs));
 function resetInputs(character: Character, uiFunction: Function) {
 	Object.assign(copyInputs, copyDefaults, { copy_of: character });
 	uiFunction();
@@ -34,6 +36,10 @@ function resetInputs(character: Character, uiFunction: Function) {
 
 const isAddingCopy = ref(false);
 async function addCopyAndCloseModal(uiFunction: Function) {
+	if (!characterValidation.value.valid) {
+		return null;
+	}
+
 	const error = await characterManager.add(copyInputs);
 	!error && uiFunction();
 	return error;
@@ -77,6 +83,7 @@ export default { name: 'Characters' };
 							:operation="() => addCopyAndCloseModal(hide)"
 							operationName="Create"
 							v-model:status="isAddingCopy"
+							:disabled="!characterValidation.valid"
 						></async-button>
 					</n-space>
 				</n-form-item>

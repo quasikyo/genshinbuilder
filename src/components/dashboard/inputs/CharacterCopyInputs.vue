@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, watchEffect } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 import { NFormItem, NInputNumber } from 'naive-ui';
 import { LEVELS_BY_ASCENSION } from '../../../store/calculators';
+import { validateCharacterCopy } from '../../../validation';
 import { CharacterCopy } from '../../../types';
 
 const props = defineProps<{ copy: CharacterCopy }>();
@@ -13,13 +14,33 @@ watchEffect(() => {
 	minLevel.value = ascensionLevels[0];
 	maxLevel.value = ascensionLevels[ascensionLevels.length - 1];
 });
+
+const validation = computed(() => validateCharacterCopy(props.copy));
 </script>
 
 <template>
-	<n-form-item label="Level" path="level">
+	<n-form-item
+		label="Level"
+		path="level"
+		:validation-status="validation.errors.level ? 'error' : undefined"
+		:feedback="validation.errors.level"
+	>
 		<n-input-number style="width: 100%;" v-model:value="copy.level" :min="minLevel" :max="maxLevel"></n-input-number>
 	</n-form-item>
-	<n-form-item label="Ascension" path="ascension">
+	<n-form-item
+		label="Ascension"
+		path="ascension"
+		:validation-status="validation.errors.ascension ? 'error' : undefined"
+		:feedback="validation.errors.ascension"
+	>
 		<n-input-number style="width: 100%;" v-model:value="copy.ascension" :min="0" :max="6"></n-input-number>
+	</n-form-item>
+	<n-form-item
+		label="Constellations"
+		path="constellations"
+		:validation-status="validation.errors.constellations ? 'error' : undefined"
+		:feedback="validation.errors.constellations"
+	>
+		<n-input-number style="width: 100%;" v-model:value="copy.constellations" :min="0" :max="6"></n-input-number>
 	</n-form-item>
 </template>

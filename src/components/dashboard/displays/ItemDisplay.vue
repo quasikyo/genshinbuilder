@@ -6,7 +6,7 @@ import { TrashAlt, Save } from '@vicons/fa';
 import { Manager } from '../../../store/managers';
 import AsyncButton from '../../AsyncButton.vue';
 
-defineProps<{ title: string, item: any, manager: Manager<any, any> }>();
+defineProps<{ title: string, item: any, manager: Manager<any, any>, disabled?: boolean }>();
 const isUpdating = ref(false);
 </script>
 
@@ -22,7 +22,7 @@ const isUpdating = ref(false);
 				<async-button type="error" :operation="() => manager.delete(item)" operation-name="Deletion" v-model:status="isUpdating">
 					<n-icon><trash-alt></trash-alt></n-icon>
 				</async-button>
-				<async-button type="info" :operation="() => manager.save(item)" operation-name="Save" v-model:status="isUpdating">
+				<async-button type="info" :operation="() => manager.save(item)" operation-name="Save" v-model:status="isUpdating" :disabled="disabled">
 					<n-icon><save></save></n-icon>
 				</async-button>
 			</n-space>

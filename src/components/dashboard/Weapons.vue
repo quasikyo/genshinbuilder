@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { computed, ref, reactive } from 'vue';
 import { NCard, NSpace, NButton, NForm, NFormItem } from 'naive-ui';
 
 import { Weapon, WeaponCopy } from '../../types';
+import { validateWeaponCopy } from '../../validation';
 
 import { store } from '../../store';
 import { weaponManager } from '../../store/managers';
@@ -27,6 +28,7 @@ const copyDefaults: WeaponCopy = {
 	copy_of: undefined,
 };
 const copyInputs = reactive<WeaponCopy>({ ...copyDefaults });
+const weaponValidation = computed(() => validateWeaponCopy(copyInputs));
 function resetInputs(weapon: Weapon, uiFunction: Function) {
 	Object.assign(copyInputs, copyDefaults, { copy_of: weapon });
 	uiFunction();
@@ -34,6 +36,10 @@ function resetInputs(weapon: Weapon, uiFunction: Function) {
 
 const isAddingCopy = ref(false);
 async function addCopyAndCloseModal(uiFunction: Function) {
+	if (!weaponValidation.value.valid) {
+		return null;
+	}
+
 	const error = await weaponManager.add(copyInputs);
 	!error && uiFunction();
 	return error;
@@ -71,6 +77,7 @@ async function addCopyAndCloseModal(uiFunction: Function) {
 							:operation="() => addCopyAndCloseModal(hide)"
 							operationName="Create"
 							v-model:status="isAddingCopy"
+							:disabled="!weaponValidation.valid"
 						></async-button>
 					</n-space>
 				</n-form-item>

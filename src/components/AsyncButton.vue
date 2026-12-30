@@ -9,6 +9,7 @@ const props = defineProps<{
 	status: boolean,
 	operationName: string,
 	operation: Function,
+	disabled?: boolean,
 }>();
 
 const emit = defineEmits(['update:status']);
@@ -23,7 +24,7 @@ async function handleOperation() {
 </script>
 
 <template>
-	<n-button :type="type" @click="handleOperation" :loading="status" :disabled="status">
+	<n-button :type="type" @click="handleOperation" :loading="status" :disabled="status || disabled">
 		<slot>{{ operationName }}</slot>
 	</n-button>
 </template>
