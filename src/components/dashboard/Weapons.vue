@@ -12,7 +12,7 @@ import { calculateWeaponAll } from '../../store/calculators';
 import DashboardComponent from './DashboardComponent.vue';
 import ItemsDisplay from './displays/ItemsDisplay.vue';
 import WeaponCopyDisplay from './displays/WeaponCopyDisplay.vue';
-import WeaponCopyInputs from '../inputs/WeaponCopyInputs.vue';
+import WeaponCopyInputs from './inputs/WeaponCopyInputs.vue';
 
 import AsyncButton from '../AsyncButton.vue';
 
@@ -54,6 +54,7 @@ async function addCopyAndCloseModal(uiFunction: Function) {
 			<n-card
 				v-for="weapon in store.Weapons"
 				:title="weapon.name"
+				style="margin-top: 1rem;"
 				:class="weapon.rarity === 4 ? 'border-purple' : 'border-gold'"
 			>
 				{{ weapon.description }}
